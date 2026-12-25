@@ -5,6 +5,8 @@
 
 <p align="center">A continuously animated view of Earth from space for Fire TV, Android TV and Google TV.</p>
 
+<p align="center"><strong><a href="https://github.com/jeremykenedy/fire-tv-toolkit#desktop-app">Install with Fire TV Toolkit</a></strong><br>Download Toolkit for macOS, Windows or Linux, connect your TV and open <a href="https://github.com/jeremykenedy/fire-tv-toolkit/blob/main/docs/DESKTOP.md#install-all-screensavers">Screensavers</a>.</p>
+
 <p align="center">
     <a href="https://github.com/jeremykenedy/blue-meridian/releases"><img src="https://img.shields.io/github/downloads/jeremykenedy/blue-meridian/total" alt="Release downloads"></a>
     <a href="https://github.com/jeremykenedy/blue-meridian/releases"><img src="https://img.shields.io/github/v/release/jeremykenedy/blue-meridian?label=latest%20release" alt="Latest release"></a>
