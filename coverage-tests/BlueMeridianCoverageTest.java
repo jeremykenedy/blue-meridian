@@ -50,6 +50,12 @@ public final class BlueMeridianCoverageTest {
         assertFalse(SettingsValues.isSupported(null, "on"));
         assertFalse(SettingsValues.isSupported("clouds", null));
         String[][] settings = {
+            {"distance","wide","orbital","close"},
+            {"latitude","equatorial","northern","southern"},
+            {"sunlight","side","front","back"},
+            {"cloud_speed","slow","natural","fast"},
+            {"exposure","dark","natural","bright"},
+            {"quality","balanced","detail","smooth"},
             {"star_density", "sparse", "normal", "dense", "random"},
             {"spin_speed", "slow", "natural", "fast", "random"},
             {"camera_motion", "still", "gentle", "sweeping", "random"},

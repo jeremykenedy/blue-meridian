@@ -45,6 +45,18 @@ public final class BlueMeridianOptionsTest {
     }
 
     private static void verifyProviderValidation() {
+        for (String value : new String[]{"wide","orbital","close"}) check(SettingsValues.isSupported("distance",value),"Accept distance option");
+        check(!SettingsValues.isSupported("distance","invalid"),"Reject invalid distance");
+        for (String value : new String[]{"equatorial","northern","southern"}) check(SettingsValues.isSupported("latitude",value),"Accept latitude option");
+        check(!SettingsValues.isSupported("latitude","invalid"),"Reject invalid latitude");
+        for (String value : new String[]{"side","front","back"}) check(SettingsValues.isSupported("sunlight",value),"Accept sunlight option");
+        check(!SettingsValues.isSupported("sunlight","invalid"),"Reject invalid sunlight");
+        for (String value : new String[]{"slow","natural","fast"}) check(SettingsValues.isSupported("cloud_speed",value),"Accept cloud_speed option");
+        check(!SettingsValues.isSupported("cloud_speed","invalid"),"Reject invalid cloud_speed");
+        for (String value : new String[]{"dark","natural","bright"}) check(SettingsValues.isSupported("exposure",value),"Accept exposure option");
+        check(!SettingsValues.isSupported("exposure","invalid"),"Reject invalid exposure");
+        for (String value : new String[]{"balanced","detail","smooth"}) check(SettingsValues.isSupported("quality",value),"Accept quality option");
+        check(!SettingsValues.isSupported("quality","invalid"),"Reject invalid quality");
         check(!SettingsValues.isSupported(null, "on"), "null keys rejected");
         check(!SettingsValues.isSupported("clouds", null), "null values rejected");
         String[] keys = {"star_density", "spin_speed", "camera_motion", "atmosphere", "night_lights", "clouds"};

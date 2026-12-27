@@ -56,6 +56,12 @@ public final class SettingsActivity extends Activity {
                 new String[] {"on", "off", "random"}, new String[] {"On", "Off", "Random"}, "on");
         addChoice(content, "Cloud cover", "clouds",
                 new String[] {"on", "off", "random"}, new String[] {"On", "Off", "Random"}, "on");
+        addChoice(content,"Camera distance","distance",new String[]{"wide","orbital","close"},new String[]{"Whole Earth with space","Orbital","Close flyby"},"orbital");
+        addChoice(content,"Viewing latitude","latitude",new String[]{"equatorial","northern","southern"},new String[]{"Equatorial","Northern hemisphere","Southern hemisphere"},"equatorial");
+        addChoice(content,"Sun direction","sunlight",new String[]{"side","front","back"},new String[]{"Day and night","Full daylight","Crescent"},"side");
+        addChoice(content,"Cloud movement","cloud_speed",new String[]{"slow","natural","fast"},new String[]{"Slow","Natural","Fast"},"natural");
+        addChoice(content,"Exposure","exposure",new String[]{"dark","natural","bright"},new String[]{"Dark","Natural","Bright"},"natural");
+        addChoice(content,"Rendering","quality",new String[]{"balanced","detail","smooth"},new String[]{"720p at 30 fps","1080p at 30 fps","720p at 60 fps"},"balanced");
         CheckBox randomize = new CheckBox(this);
         randomize.setText("Randomize all settings each time the screensaver starts");
         randomize.setTextSize(18);

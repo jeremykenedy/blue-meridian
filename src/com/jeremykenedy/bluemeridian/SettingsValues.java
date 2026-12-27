@@ -11,6 +11,12 @@ public final class SettingsValues {
         if ("atmosphere".equals(key) || "night_lights".equals(key) || "clouds".equals(key)) {
             return oneOf(value, "off", "on", "random");
         }
+        if ("distance".equals(key)) return oneOf(value, "wide","orbital","close");
+        if ("latitude".equals(key)) return oneOf(value, "equatorial","northern","southern");
+        if ("sunlight".equals(key)) return oneOf(value, "side","front","back");
+        if ("cloud_speed".equals(key)) return oneOf(value, "slow","natural","fast");
+        if ("exposure".equals(key)) return oneOf(value, "dark","natural","bright");
+        if ("quality".equals(key)) return oneOf(value, "balanced","detail","smooth");
         return "randomize_all".equals(key) && oneOf(value, "true", "false");
     }
 

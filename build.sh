@@ -8,8 +8,8 @@ ANDROID_JAR="$SDK/platforms/android-36/android.jar"
 OUT="$ROOT/build"
 KEYSTORE="${BLUE_MERIDIAN_KEYSTORE:-$HOME/.android/blue-meridian.jks}"
 KEYPASS="${BLUE_MERIDIAN_KEYPASS:-$HOME/.android/blue-meridian.pass}"
-VERSION_NAME="${VERSION_NAME:-1.0.1}"
-VERSION_CODE="${VERSION_CODE:-2}"
+VERSION_NAME="${VERSION_NAME:-1.1.0}"
+VERSION_CODE="${VERSION_CODE:-3}"
 SIGN_APK="${SIGN_APK:-true}"
 
 for tool in javac zip; do

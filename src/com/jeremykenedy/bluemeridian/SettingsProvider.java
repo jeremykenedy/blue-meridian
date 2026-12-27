@@ -57,6 +57,12 @@ public final class SettingsProvider extends ContentProvider {
         cursor.addRow(new Object[] {"atmosphere", "Atmosphere glow", "choice", "on", "on|off|random", true});
         cursor.addRow(new Object[] {"night_lights", "Night lights", "choice", "on", "on|off|random", true});
         cursor.addRow(new Object[] {"clouds", "Cloud cover", "choice", "on", "off|on|random", true});
+        cursor.addRow(new Object[]{"distance","Camera distance","choice","orbital","wide|orbital|close",false});
+        cursor.addRow(new Object[]{"latitude","Viewing latitude","choice","equatorial","equatorial|northern|southern",false});
+        cursor.addRow(new Object[]{"sunlight","Sun direction","choice","side","side|front|back",false});
+        cursor.addRow(new Object[]{"cloud_speed","Cloud movement","choice","natural","slow|natural|fast",false});
+        cursor.addRow(new Object[]{"exposure","Exposure","choice","natural","dark|natural|bright",false});
+        cursor.addRow(new Object[]{"quality","Rendering","choice","balanced","balanced|detail|smooth",false});
         cursor.addRow(new Object[] {"randomize_all", "Randomize all settings each start", "boolean", "false", "true|false", false});
         return cursor;
     }
@@ -70,6 +76,12 @@ public final class SettingsProvider extends ContentProvider {
         cursor.addRow(new Object[] {"atmosphere", preferences.getString("atmosphere", "on")});
         cursor.addRow(new Object[] {"night_lights", preferences.getString("night_lights", "on")});
         cursor.addRow(new Object[] {"clouds", preferences.getString("clouds", "on")});
+        cursor.addRow(new Object[]{"distance",preferences.getString("distance","orbital")});
+        cursor.addRow(new Object[]{"latitude",preferences.getString("latitude","equatorial")});
+        cursor.addRow(new Object[]{"sunlight",preferences.getString("sunlight","side")});
+        cursor.addRow(new Object[]{"cloud_speed",preferences.getString("cloud_speed","natural")});
+        cursor.addRow(new Object[]{"exposure",preferences.getString("exposure","natural")});
+        cursor.addRow(new Object[]{"quality",preferences.getString("quality","balanced")});
         cursor.addRow(new Object[] {"randomize_all", Boolean.toString(preferences.getBoolean("randomize_all", false))});
         return cursor;
     }

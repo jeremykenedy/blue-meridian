@@ -27,7 +27,7 @@ final class BlueMeridianSceneView extends GLSurfaceView {
             "precision highp float;" +
             "varying vec2 vUv;" +
             "uniform sampler2D uEarth,uNight,uClouds;" +
-            "uniform float uTime,uAspect,uSpin,uCamera,uStars,uAtmosphere,uNightLights,uCloudsEnabled;" +
+            "uniform float uTime,uAspect,uSpin,uCamera,uStars,uAtmosphere,uNightLights,uCloudsEnabled,uDistance,uLatitude,uSunlight,uCloudSpeed,uExposure;" +
             "\n#ifdef WRAPPED_MIPMAPS\n" +
             "vec4 globeTexture(sampler2D image,vec2 uv){" +
             "vec2 dx=dFdx(uv),dy=dFdy(uv);" +
@@ -38,21 +38,21 @@ final class BlueMeridianSceneView extends GLSurfaceView {
             "\n#endif\n" +
             "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}" +
             "void main(){" +
-            "vec2 starPosition=gl_FragCoord.xy+vec2(uTime*0.14,uTime*0.08);vec2 cell=floor(starPosition/6.0);float star=hash(cell);" +
+            "vec2 starPosition=gl_FragCoord.xy+vec2(uTime*2.4,uTime*1.2);vec2 cell=floor(starPosition/6.0);float star=hash(cell);" +
             "float starShape=1.0-smoothstep(0.22,0.36,length(fract(starPosition/6.0)-0.5));" +
             "float field=step(0.9988-uStars*0.0018,star)*starShape;" +
             "float twinkle=0.72+0.28*sin(uTime*0.7+star*60.0);" +
             "vec3 space=vec3(0.003,0.006,0.012)+field*twinkle*vec3(0.52,0.66,0.86);" +
-            "float cx=0.51+sin(uTime*uCamera)*0.042;float cy=0.51+sin(uTime*uCamera*0.61+1.1)*0.018;" +
-            "vec2 p=(vUv-vec2(cx,cy))*vec2(uAspect,1.0)/0.405;float r2=dot(p,p);" +
-            "vec3 sun=normalize(vec3(-0.78,0.25,0.55));" +
+            "float cx=0.51+sin(uTime*uCamera)*0.105;float cy=0.51+sin(uTime*uCamera*0.61+1.1)*0.045;" +
+            "vec2 p=(vUv-vec2(cx,cy))*vec2(uAspect,1.0)/(uDistance*(1.0+sin(uTime*uCamera*.43)*.045));float r2=dot(p,p);" +
+            "vec3 sun=normalize(vec3(-0.78,0.25,uSunlight));" +
             "if(r2>1.0){float glow=1.0-smoothstep(1.0,1.026,sqrt(r2));" +
             "vec3 limb=vec3(normalize(p),0.0);" +
             "float sunlit=clamp(dot(limb,sun)+0.35,0.05,1.0);" +
             "gl_FragColor=vec4(space+vec3(0.06,0.22,0.48)*glow*sunlit*uAtmosphere,1.0);return;}" +
             "float nz=sqrt(max(0.0,1.0-r2));vec3 n=normalize(vec3(p.x,p.y,nz));" +
             "float angle=uTime*uSpin;float c=cos(angle),s=sin(angle);" +
-            "vec3 body=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);" +
+            "vec3 tilted=vec3(n.x,cos(uLatitude)*n.y+sin(uLatitude)*n.z,-sin(uLatitude)*n.y+cos(uLatitude)*n.z);vec3 body=vec3(c*tilted.x+s*tilted.z,tilted.y,-s*tilted.x+c*tilted.z);" +
             "vec2 uv=vec2(fract(atan(body.x,body.z)/6.2831853+0.5),0.5-asin(clamp(body.y,-1.0,1.0))/3.14159265);" +
             "vec3 surface=globeTexture(uEarth,uv).rgb;" +
             "float signedDay=dot(n,sun);float day=max(signedDay,0.0);" +
@@ -61,7 +61,7 @@ final class BlueMeridianSceneView extends GLSurfaceView {
             "float water=1.0-smoothstep(0.0,0.055,surface.g-surface.b*0.7);" +
             "color+=vec3(0.0015,0.006,0.016)*water*day;vec3 halfway=normalize(sun+vec3(0.0,0.0,1.0));" +
             "color+=vec3(0.78,0.88,1.0)*pow(max(dot(n,halfway),0.0),95.0)*water*0.16;" +
-            "vec2 cloudUv=vec2(fract(uv.x+uTime*0.00035),uv.y);" +
+            "vec2 cloudUv=vec2(fract(uv.x+uTime*uCloudSpeed),uv.y);" +
             "float cloud=globeTexture(uClouds,cloudUv).r*uCloudsEnabled;" +
             "float shadow=globeTexture(uClouds,cloudUv+sun.xy*0.003).r*uCloudsEnabled;" +
             "color*=1.0-shadow*0.24;" +
@@ -71,13 +71,16 @@ final class BlueMeridianSceneView extends GLSurfaceView {
             "color+=pow(lights,vec3(2.2))*emission*night*uNightLights*(1.0-cloud*0.8)*2.0;" +
             "float rim=pow(1.0-nz,4.5)*uAtmosphere;" +
             "color+=vec3(0.025,0.11,0.28)*rim*clamp(signedDay+0.45,0.06,1.0);" +
-            "color=pow(color,vec3(1.0/2.2));" +
+            "color=vec3(1.0)-exp(-color*uExposure);color=pow(color,vec3(1.0/2.2));" +
             "gl_FragColor=vec4(color,1.0);" +
             "}";
     private final Handler handler = new Handler();
     private final FloatBuffer vertices = ByteBuffer.allocateDirect(VERTICES.length * 4)
             .order(ByteOrder.nativeOrder()).asFloatBuffer();
     private BlueMeridianOptions options;
+    private float distance,latitude,sunlight,cloudSpeed,exposure;
+    private int frameDelay=33;
+    private String quality;
     private int program;
     private int[] textures;
     private int positionHandle;
@@ -87,10 +90,20 @@ final class BlueMeridianSceneView extends GLSurfaceView {
     BlueMeridianSceneView(Context context) {
         super(context);
         setEGLContextClientVersion(2);
+        setEGLConfigChooser(8,8,8,0,0,0);
+        setPreserveEGLContextOnPause(true);
         vertices.put(VERTICES).position(0);
         loadOptions();
         setRenderer(new PlanetRenderer());
         setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
+    }
+
+    @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight) {
+        super.onSizeChanged(width,height,oldWidth,oldHeight);
+        if(width<=0||height<=0) return;
+        int target="detail".equals(quality)?1080:720;
+        int h=Math.min(height,target);
+        getHolder().setFixedSize(Math.round(width*(h/(float)height)),h);
     }
 
     void start() {
@@ -112,12 +125,18 @@ final class BlueMeridianSceneView extends GLSurfaceView {
         public void run() {
             if (!running) return;
             requestRender();
-            handler.postDelayed(this, 33L);
+            handler.postDelayed(this, frameDelay);
         }
     };
 
     private void loadOptions() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        distance=setting(preferences,"distance","orbital",new String[]{"wide","orbital","close"},new float[]{.31f,.405f,.55f});
+        latitude=setting(preferences,"latitude","equatorial",new String[]{"equatorial","northern","southern"},new float[]{0,.46f,-.46f});
+        sunlight=setting(preferences,"sunlight","side",new String[]{"side","front","back"},new float[]{.55f,2,-.45f});
+        cloudSpeed=setting(preferences,"cloud_speed","natural",new String[]{"slow","natural","fast"},new float[]{.0005f,.0025f,.008f});
+        exposure=setting(preferences,"exposure","natural",new String[]{"dark","natural","bright"},new float[]{.7f,1.25f,1.8f});
+        quality=preferences.getString("quality","balanced");frameDelay="smooth".equals(quality)?16:33;
         options = BlueMeridianOptions.resolve(
                 preferences.getString("star_density", "normal"),
                 preferences.getString("spin_speed", "natural"),
@@ -126,6 +145,14 @@ final class BlueMeridianSceneView extends GLSurfaceView {
                 preferences.getString("night_lights", "on"),
                 preferences.getString("clouds", "on"),
                 preferences.getBoolean("randomize_all", false), new Random(System.currentTimeMillis()));
+    }
+
+    private static float setting(SharedPreferences prefs,String key,String fallback,String[] choices,float[] values) {
+        String selected=prefs.getString(key,fallback);
+        if(prefs.getBoolean("randomize_all",false)) return values[new Random().nextInt(values.length)];
+        for(int i=0;i<choices.length;i++) if(choices[i].equals(selected)) return values[i];
+        for(int i=0;i<choices.length;i++) if(choices[i].equals(fallback)) return values[i];
+        return values[0];
     }
 
     private final class PlanetRenderer implements Renderer {
@@ -177,6 +204,8 @@ final class BlueMeridianSceneView extends GLSurfaceView {
             uniform1f("uSpin", options.spinSpeed);
             uniform1f("uCamera", options.cameraSpeed);
             uniform1f("uStars", options.stars / 260f);
+            uniform1f("uDistance",distance);uniform1f("uLatitude",latitude);uniform1f("uSunlight",sunlight);
+            uniform1f("uCloudSpeed",cloudSpeed);uniform1f("uExposure",exposure);
             uniform1f("uAtmosphere", options.atmosphere ? 1f : 0f);
             uniform1f("uNightLights", options.nightLights ? 1f : 0f);
             uniform1f("uCloudsEnabled", options.clouds ? 1f : 0f);

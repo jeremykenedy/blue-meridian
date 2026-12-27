@@ -45,11 +45,11 @@ Blue Meridian contains no ads, analytics, tracking, telemetry, crash reporting o
 | Feature | Description | Guide |
 | --- | --- | --- |
 | Satellite Earth | Continuously rotating NASA surface, cloud and night-light composites with a thin atmosphere. | [Rendering](docs/ARCHITECTURE.md) |
-| Scene controls | Rotation speed, camera drift, stars, atmosphere, clouds and city lights, with Random choices. | [Configuration](docs/CONFIGURATION.md) |
+| Scene controls | Rotation, viewing distance, latitude, sunlight, cloud speed, exposure and rendering controls. | [Configuration](docs/CONFIGURATION.md) |
 | TV settings | Remote-friendly preview, offline credits and an app-owned settings provider. | [Configuration](docs/CONFIGURATION.md) |
 | Verified installation | Standalone signed-APK installer, updater and removal, plus Toolkit integration. | [Installation](docs/INSTALLATION.md) |
 
-The animated scene has no text or watermark. Camera choices gently move the globe across the frame; they do not simulate orbital flight.
+The animated scene has no text or watermark. Camera choices move the globe across the frame while changing viewing distance. Choose wide framing, an orbital view or a close flyby. [Compare the controls](docs/CONFIGURATION.md#orbital-camera-and-light).
 
 ## Requirements
 
@@ -57,7 +57,7 @@ The animated scene has no text or watermark. Camera choices gently move the glob
 - ADB for the command-line installer.
 - Android SDK Platform 36, Build Tools 36.0.0, Java and Python 3 to build from source.
 
-Version 1.0.1 was checked on a physical Fire TV AFTDEC012E running API 30 at 1920x1080, including normal five-minute idle activation, visible animation and remote exit. Android TV API 31 and API 34 emulator checks cover settings and offline credits. Physical Android TV, Google TV and native 4K output remain untested. Volunteers with those devices can report their model, OS/API, display mode and results through the repository issue tracker. See [device verification](docs/VERIFICATION.md).
+The 1.1.0 was installed and captured on a Google TV API 34 emulator, including settings and visible surface and cloud motion. Version 1.0.1 was checked on a physical Fire TV AFTDEC012E running API 30 at 1920x1080, including normal five-minute idle activation, visible animation and remote exit. Android TV API 31 and API 34 emulator checks cover settings and offline credits. Physical Android TV, Google TV and native 4K output remain untested. Volunteers with those devices can report their model, OS/API, display mode and results through the repository issue tracker. See [device verification](docs/VERIFICATION.md).
 
 ## Installation
 
@@ -111,14 +111,10 @@ Host apps can read and update the app-owned settings provider. See [configuratio
 
 ## Screenshots
 
-These unretouched captures show version 1.0.1 running on a physical Fire TV at 1920x1080. [Capture provenance](art/screenshots/fire-tv-api30.json) identifies the build and settings.
+These captures show version 1.1.0 on a Google TV API 34 emulator. The two Earth images show rotation and cloud movement between frames. Physical Fire TV performance remains to be checked for this version.
 
 <table>
-  <tr>
-    <td><a href="art/screenshots/earth-fire-tv-api30.png"><img src="art/screenshots/earth-fire-tv-api30.png" alt="Satellite Earth with cloud patterns and a thin atmosphere on Fire TV" width="320"></a></td>
-    <td><a href="art/screenshots/earth-clouds-off-fire-tv-api30.png"><img src="art/screenshots/earth-clouds-off-fire-tv-api30.png" alt="Earth land and oceans with clouds disabled on Fire TV" width="320"></a></td>
-    <td><a href="art/screenshots/settings-fire-tv-api30.png"><img src="art/screenshots/settings-fire-tv-api30.png" alt="Remote-operated Blue Meridian settings on Fire TV" width="320"></a></td>
-  </tr>
+<tr><td><img src="art/screenshots/earth-preview-1.1.0-api34.png" alt="Earth surface with clouds, city lights and atmosphere"></td><td><img src="art/screenshots/earth-motion-1.1.0-api34.png" alt="Earth rotation and cloud movement in the later frame"></td><td><img src="art/screenshots/earth-settings-1.1.0-api34.png" alt="Blue Meridian scene and orbital controls"></td></tr>
 </table>
 
 ## Building and testing
@@ -147,6 +143,7 @@ The coverage gates require 100 percent line and branch coverage for the settings
 - [Test strategy](docs/TESTING.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Device verification](docs/VERIFICATION.md)
+- [Version 1.1.0 upgrade guide](docs/releases/v1.1.0.md)
 - [Version 1.0.1 notes](docs/releases/v1.0.1.md)
 - [Version 1.0.0 notes](docs/releases/v1.0.0.md)
 - [Security reporting](SECURITY.md)
